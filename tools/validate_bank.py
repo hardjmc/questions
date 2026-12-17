@@ -43,6 +43,9 @@ def to_plain(s):
     for _ in range(3): s = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'\1/\2', s)
     return s.replace('$', '')
 
+# 「故選 B」「答案A正確」「應選（C）」……;後面接小寫字母的是英文單字(故選 Are),不算
+ANSWER_LETTER = re.compile(r'(?:故選|應選|答案(?:為|是)?|正解(?:為|是)?)\s*[（(]?([A-D])(?![a-z])')
+
 SUPSUB = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉', '01234567890123456789')
 def digits(s): return Counter(re.findall(r'\d', s.translate(SUPSUB)))   # x²、L₁ 的上下標也算數字
 
@@ -79,6 +82,11 @@ def main(path):
         if 'legacyOrder' in q:
             lo = q['legacyOrder']
             if sorted(lo) != list(range(len(q['options']))): errs.append(f'{i}: legacyOrder 不是選項位置的排列')
+        # 詳解裡寫明的正解字母要和 answerIndex 一致(v13 重排選項時曾漏改 69 題)
+        for key in ('explanation', 'explanationRich'):
+            for m in ANSWER_LETTER.finditer(q.get(key, '')):
+                if 'ABCD'.index(m.group(1)) != q['answerIndex']:
+                    errs.append(f'{i}.{key}: 寫「{m.group(0)}」但正解是 {"ABCD"[q["answerIndex"]]}')
         if 'listening' in q:
             l = q['listening']
             if not l.get('script') or not l.get('prompt'): errs.append(f'{i}: listening 缺 script 或 prompt')

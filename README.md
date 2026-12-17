@@ -39,6 +39,7 @@ python3 tools/validate_bank.py Questions.json
 ```
 
 它會檢查題號重複、正解範圍、格式標記與數學式是否成對、表格欄數、圖片能否解碼,
+詳解裡寫的「故選 X / 答案 X」是否等於正解(v13 重排選項時曾漏改 69 題),
 並在格式版和純文字版的數字對不起來時提出警告。App 端下載後也會解析驗證,失敗會丟棄不落地。
 
 ## 格式欄位(App 1.7 起)
@@ -118,3 +119,9 @@ App 會驗證簽章 → 比對題庫雜湊 → 只下載手機上沒有的圖並
 1. 改 `next/Questions.json`(可含 base64 `imageData`,工具會拆成圖檔),跑 `tools/validate_bank.py`。
 2. `python3 tools/publish_v2.py next/Questions.json <新版本號>`(版本號要大於上一版;發 App 時加 `--app <App 的 HSExamCountdown 資料夾>` 同步內建題庫與 BankImages,並把 App 的 `bundledVersion` 改成同一號)。
 3. commit `bank/`、`manifest2.json` 後 push。
+
+## 寫新題注意(2026-12)
+
+- 詳解**不要用字母指選項**(「故選 B」「選項 A 錯」),改用選項內容說明;選項之後再重排也不會錯。
+- 金額等字面的錢字號一律寫 `\$`(題幹、題組文章、選項、詳解、表格都一樣),否則 App 會把兩個 `$` 之間當成數學式,錢字號就不見了。
+- 數學式只用 README 列出的指令;自訂運算子(如 ⊕)直接寫字元,不要用 `\oplus`。
